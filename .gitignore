@@ -1,0 +1,19 @@
+# Local notes and cheat sheets
+checkpoint2.txt
+linux stuff.txt
+Шпаргалка.txt
+
+# Duplicate images in root
+/grafana-dashboard.png
+/ai-remediator-logs.png
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Environment variables
+.env
