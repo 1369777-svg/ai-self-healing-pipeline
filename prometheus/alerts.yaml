@@ -1,0 +1,24 @@
+groups:
+  - name: ai-remediator.rules
+    rules:
+      - alert: HighMemoryUsage
+        expr: (1 - (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)) > 0.85
+        for: 5m
+        labels:
+          severity: warning
+          service: demo-app
+        annotations:
+          summary: "High memory usage on {{ $labels.instance }}"
+          description: "Memory usage is above 85% for more than 5 minutes."
+          runbook_url: "https://github.com/YOUR_GITHUB_ORG/ai-self-healing-pipeline/blob/main/docs/runbooks/high-memory-usage.md"
+
+      - alert: ServiceDown
+        expr: up{job="demo-app"} == 0
+        for: 2m
+        labels:
+          severity: critical
+          service: demo-app
+        annotations:
+          summary: "Service demo-app is down"
+          description: "demo-app has been unreachable for more than 2 minutes."
+          runbook_url: "https://github.com/YOUR_GITHUB_ORG/ai-self-healing-pipeline/blob/main/docs/runbooks/service-down.md"

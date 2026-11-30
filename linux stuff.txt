@@ -1,0 +1,4 @@
+﻿name: dvp1
+comp name: dvp1-VirtualBox
+user name: dvp1
+pw: dvp1369

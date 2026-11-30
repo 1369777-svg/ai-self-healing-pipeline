@@ -1,0 +1,62 @@
+﻿Checkpoint — AI Self-Healing Observability Pipeline (Update 2)
+
+1. Контекст и текущий статус
+Проект для резюме DevOps-инженера: AI-Ops / Self-Healing Observability Pipeline (FastAPI, K8s/Docker, Prometheus/Alertmanager, LLM).
+Мы остановились на этапе поднятия инфраструктуры. Так как хост-система — Windows Server 2019 (где нет Docker Desktop и winget), было решено развернуть стек внутри виртуальной машины Ubuntu 26.04 LTS на VirtualBox 7.2.22.
+
+2. Что уже сделано (на хосте Windows):
+
+Создана структура папок проекта в C:\Users\user\Desktop\DevOps project 1.
+
+Созданы и проверены конфигурационные файлы (PowerShell 5.1, кодировка UTF-8 без BOM):
+
+docker-compose.yaml (сервисы: demo-app, prometheus, alertmanager, ai-remediator, ollama, healthcheck'и).
+
+prometheus/prometheus.yaml (scrape configs).
+
+prometheus/alerts.yaml (HighMemoryUsage, ServiceDown).
+
+prometheus/alertmanager.yaml (webhook на ai-remediator, inhibit rules).
+
+
+📋 Чекпоинт для нового чата (если понадобится)
+Контекст: Проект AI Self-Healing Pipeline. Разработка ведется в VirtualBox (Ubuntu 26.04) на хосте Windows Server 2019.
+Статус: Docker Engine и Docker Compose установлены, тест hello-world пройден. Время синхронизировано. Общая папка (Shared Folder) успешно примонтирована, пользователь добавлен в группу vboxsf, файлы проекта видны по пути /media/sf_project.
+Где остановились: При запуске docker compose up -d prometheus alertmanager вылезла ошибка failed to read dockerfile: open Dockerfile: no such file or directory, так как сервисы demo-app и ai-remediator еще не созданы.
+Следующий шаг: Открыть docker-compose.yaml (nano docker-compose.yaml) и закомментировать блоки build: для demo-app и ai-remediator. Затем запустить Prometheus и Alertmanager. После этого переходим к написанию кода для src/demo-app (FastAPI).
+
+
+.env и .env.example.
+
+Установлен VirtualBox 7.2.22.
+
+Создана виртуальная машина ubuntu-docker (6144 MB RAM, 2 CPU, 30 GB диск, сеть NAT, ISO-образ Ubuntu 26.04 подключен).
+
+3. Текущая проблема (на чем остановились):
+При попытке запуска VM VirtualBox выдал ошибку E_FAIL (0x80000040) с текстом Not in a hypervisor partition (HVP=0) и VT-x is disabled in the BIOS. Аппаратная виртуализация недоступна.
+План действий: Пользователь перезагружает физический ПК, чтобы зайти в BIOS, включить Intel Virtualization Technology (VT-x), а затем отключить Hyper-V в Windows (через "Компоненты Windows" или bcdedit /set hypervisorlaunchtype off).
+
+4. Что осталось сделать (дорожная карта после перезагрузки):
+
+Успешно запустить VM и установить Ubuntu 26.04 (Interactive installation, Erase disk, создать юзера, например, devops).
+
+Установить Guest Additions (для буфера обмена и Shared Folders).
+
+Установить Docker Engine и Docker Compose plugin в Ubuntu.
+
+Настроить Shared Folder в VirtualBox, чтобы пробросить папку C:\Users\user\Desktop\DevOps project 1 внутрь Ubuntu.
+
+Запустить docker compose config для проверки.
+
+Следующий этап разработки: Создать код для src/demo-app/ (FastAPI, эндпоинты /fault/*, /health, /metrics) и src/ai-remediator/ (FastAPI, LLM, Policy Engine).
+
+5. Договоренности:
+
+Язык репозитория: English only (код, комментарии, docs).
+
+Инструкции выдаются под Windows PowerShell 5.1 (без utf8NoBOM, через хелпер Write-Utf8NoBom) для хоста, и под bash для Ubuntu.
+
+Все команды и код даются целиком, с проверками (Test-Path, docker compose config, и т.д.).
+
+Инструкция для нового чата: вставь этот чекпоинт и напиши: "продолжаем, я перезагрузил ПК и включил VT-x, что дальше?" (или опиши, если возникли новые ошибки).
+

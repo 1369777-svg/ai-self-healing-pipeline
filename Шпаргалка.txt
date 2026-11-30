@@ -1,0 +1,106 @@
+﻿
+# 🚀 AI Self-Healing Observability Pipeline — Шпаргалка для собеса
+
+## 1. Elevator Pitch (О чем проект?)
+**RU:** Это пайплайн для Observability, который автоматически обнаруживает аномалии в 
+инфраструктуре, анализирует их с помощью локальной LLM (Ollama) и предлагает действия по 
+восстановлению (self-healing). Все действия проходят через строгий Policy Engine и по 
+умолчанию выполняются в режиме dry-run.
+**EN:** An Observability pipeline that automatically detects infrastructure anomalies, 
+analyzes them using a local LLM (Ollama), and suggests remediation actions (self-healing). 
+All actions go through a strict Policy Engine and are executed in dry-run mode by default.
+**IT:** Una pipeline di Observability che rileva automaticamente anomalie nell'infrastruttura, 
+le analizza utilizzando un LLM locale (Ollama) e suggerisce azioni di ripristino (self-healing). 
+Tutte le azioni passano attraverso un rigoroso Policy Engine e vengono eseguite in modalità 
+dry-run per impostazione predefinita.
+
+## 2. Architecture & Stack (Почему именно так?)
+**RU:** 
+*   **Стек:** Docker Compose (для быстрого развертывания), Prometheus (метрики), Loki/Promtail 
+(логи), Grafana (визуализация), FastAPI (Python-бэкенд), Ollama (локальная LLM).
+*   **Почему:** Локальная LLM (llama3.2:1b) выбрана для приватности (данные не уходят в OpenAI) 
+и бесплатности. FastAPI — быстрый, асинхронный, идеален для вебхуков. Grafana/Loki — стандарт 
+индустрии для Observability.
+**EN:** 
+*   **Stack:** Docker Compose (fast deployment), Prometheus (metrics), Loki/Promtail (logs), 
+Grafana (visualization), FastAPI (Python backend), Ollama (local LLM).
+*   **Why:** Local LLM (llama3.2:1b) for privacy (no data leaves to OpenAI) and zero cost. 
+FastAPI is fast, async, ideal for webhooks. Grafana/Loki is the industry standard for Observability.
+**IT:** 
+*   **Stack:** Docker Compose (distribuzione rapida), Prometheus (metriche), Loki/Promtail (log), 
+Grafana (visualizzazione), FastAPI (backend Python), Ollama (LLM locale).
+*   **Perché:** LLM locale (llama3.2:1b) per la privacy (nessun dato esce verso OpenAI) e costo zero.
+ FastAPI è veloce, asincrono, ideale per i webhook. Grafana/Loki è lo standard di settore per l'Observability.
+
+## 3. How it works (Как это работает?)
+**RU:** 
+1.  **Chaos Monkey** раз в 2 минуты симулирует сбой (утечку памяти или краш) в `demo-app`.
+2.  **Prometheus** фиксирует аномалию и отправляет алерт в **Alertmanager**.
+3.  **Alertmanager** отправляет вебхук в **ai-remediator** (с API-ключом для безопасности).
+4.  **ai-remediator** отправляет промпт в **Ollama**, которая предлагает действие (например, `scale_up`).
+5.  **Policy Engine** проверяет действие по allow-list и rate-limit.
+6.  Если всё ок, система логирует `[DRY-RUN] Would execute...`.
+**EN:** 
+1.  **Chaos Monkey** simulates a fault (memory leak or crash) every 2 minutes in `demo-app`.
+2.  **Prometheus** detects the anomaly and sends an alert to **Alertmanager**.
+3.  **Alertmanager** sends a webhook to **ai-remediator** (with an API key for security).
+4.  **ai-remediator** prompts **Ollama**, which suggests an action (e.g., `scale_up`).
+5.  **Policy Engine** validates the action against an allow-list and rate-limit.
+6.  If valid, the system logs `[DRY-RUN] Would execute...`.
+**IT:** 
+1.  **Chaos Monkey** simula un guasto (perdita di memoria o crash) ogni 2 minuti in `demo-app`.
+2.  **Prometheus** rileva l'anomalia e invia un avviso ad **Alertmanager**.
+3.  **Alertmanager** invia un webhook ad **ai-remediator** (con una chiave API per la sicurezza).
+4.  **ai-remediator** invia un prompt a **Ollama**, che suggerisce un'azione (es. `scale_up`).
+5.  **Policy Engine** convalida l'azione rispetto a una allow-list e rate-limit.
+6.  Se valida, il sistema registra `[DRY-RUN] Would execute...`.
+
+## 4. Security (Что по безопасности?)
+**RU:** 
+*   **Webhook Auth:** Проверка заголовка `X-API-Key` (защита от фейковых алертов).
+*   **Policy Engine:** Строгий allow-list (`restart_pod`, `scale_up`, `clear_cache`). 
+Мы не даем AI выполнять любые команды (например, `rm -rf /`).
+*   **Rate Limiting:** 1 действие на workload в 60 секунд (защита от «шторма» алертов).
+*   **Dry-Run:** По умолчанию `EXECUTION_MODE=dry_run`, чтобы не сломать прод.
+**EN:** 
+*   **Webhook Auth:** Validates the `X-API-Key` header (protects against fake alerts).
+*   **Policy Engine:** Strict allow-list (`restart_pod`, `scale_up`, `clear_cache`). 
+We don't let the AI execute arbitrary commands (e.g., `rm -rf /`).
+*   **Rate Limiting:** 1 action per workload per 60 seconds (protects against alert storms).
+*   **Dry-Run:** `EXECUTION_MODE=dry_run` by default to prevent breaking prod.
+**IT:** 
+*   **Webhook Auth:** Convalida l'intestazione `X-API-Key` (protegge dagli avvisi falsi).
+*   **Policy Engine:** Allow-list rigorosa (`restart_pod`, `scale_up`, `clear_cache`). 
+Non permettiamo all'AI di eseguire comandi arbitrari (es. `rm -rf /`).
+*   **Rate Limiting:** 1 azione per workload ogni 60 secondi (protegge dalle tempeste di avvisi).
+*   **Dry-Run:** `EXECUTION_MODE=dry_run` per impostazione predefinita per evitare di rompere la produzione.
+
+## 5. Challenges & Solutions (С какими трудностями столкнулся?)
+**RU:**
+*   **Проблема:** Ollama (llama3.1) работала слишком медленно на виртуалке (3 минуты на ответ).
+*   **Решение:** Перешел на `llama3.2:1b`. Скорость выросла до 10-15 секунд.
+*   **Проблема:** Ошибки прав доступа в Shared Folders (VirtualBox) для конфигов Prometheus.
+*   **Решение:** Перенес конфиги в локальную папку `/home/dvp1/configs/` и настроил volume mapping.
+**EN:**
+*   **Problem:** Ollama (llama3.1) was too slow on the VM (3 min response).
+*   **Solution:** Switched to `llama3.2:1b`. Speed improved to 10-15 seconds.
+*   **Problem:** Permission errors in VirtualBox Shared Folders for Prometheus configs.
+*   **Solution:** Moved configs to `/home/dvp1/configs/` and configured volume mapping.
+**IT:**
+*   **Problema:** Ollama (llama3.1) era troppo lento sulla VM (3 minuti di risposta).
+*   **Soluzione:** Passato a `llama3.2:1b`. La velocità è migliorata a 10-15 secondi.
+*   **Problema:** Errori di autorizzazione nelle Shared Folders di VirtualBox per le configurazioni di Prometheus.
+*   **Soluzione:** Spostato le configurazioni in `/home/dvp1/configs/` e configurato il volume mapping.
+
+## 6. Key Commands (Быстрые команды для демо)
+**RU/EN/IT:**
+*   `make up` — Запустить всё / Start everything / Avvia tutto.
+*   `docker compose logs -f ai-remediator` — Смотреть логи AI / Watch AI logs / Guarda i log dell'AI.
+*   `curl -X POST http://localhost:8000/fault/memory-leak` — Вызвать сбой / Trigger a fault / Attiva un guasto.
+
+---
+
+### 💡 Совет перед собесом:
+На собеседовании начни с **Elevator Pitch (пункт 1)**, а затем, если попросят рассказать подробнее, переходи к 
+**Architecture** и **How it works**. Обязательно подчеркни **Security**, так как это самая сильная часть проекта 
+(показывает, что ты думаешь не только о том, как заставить AI работать, но и о том, как это безопасно внедрить).

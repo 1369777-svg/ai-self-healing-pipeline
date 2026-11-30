@@ -1,0 +1,19 @@
+route:
+  receiver: ai-remediator
+  group_by: [alertname, service]
+  group_wait: 10s
+  group_interval: 30s
+  repeat_interval: 1h
+
+receivers:
+  - name: ai-remediator
+    webhook_configs:
+      - url: "http://ai-remediator:8080/webhook/alertmanager"
+        send_resolved: true
+
+inhibit_rules:
+  - source_matchers:
+      - alertname="ServiceDown"
+    target_matchers:
+      - alertname="HighMemoryUsage"
+    equal: [service]
