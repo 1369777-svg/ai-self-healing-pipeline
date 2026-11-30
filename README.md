@@ -4,14 +4,41 @@ An AI-powered DevOps pipeline that detects infrastructure anomalies, analyzes th
 
 ## 🏗 Architecture
 
-```mermaid
-graph TD
-    App[Demo App] -->|Metrics| Prom(Prometheus)
-    Prom -->|Alerts| AM(Alertmanager)
-    AM -->|Webhook + API Key| REM[AI Remediator]
-    REM -->|Prompt| LLM[Ollama LLM]
-    LLM -->|Suggested Action| REM
-    REM -->|Policy Check| Policy[Policy Engine]
-    Policy -->|Dry-Run Execution| Logs[Logs / Grafana]
-    Chaos[Chaos Monkey] -->|Simulates Faults| App
-    Loki[Loki] -->|Collects Logs| Logs
+The pipeline consists of the following components:
+
+- **Demo App:** FastAPI application that simulates faults.
+- **Prometheus:** Collects metrics and triggers alerts.
+- **Alertmanager:** Routes alerts to the AI Remediator.
+- **AI Remediator:** Uses Ollama (LLM) to analyze alerts, checks the Policy Engine, and logs the suggested action.
+- **Grafana & Loki:** Visualizes metrics and logs.
+- **Chaos Monkey:** Automatically triggers faults every 2 minutes.
+
+## 🛠 Tech Stack
+
+*   **Observability:** Prometheus, Grafana, Loki, Promtail
+*   **AI/LLM:** Ollama (llama3.2:1b)
+*   **Backend:** Python (FastAPI)
+*   **Infrastructure:** Docker Compose
+*   **Chaos Engineering:** Custom Chaos Monkey script
+# AI Self-Healing Observability Pipeline
+
+An AI-powered DevOps pipeline that detects infrastructure anomalies, analyzes them using a local LLM, and automatically suggests remediation actions through a strict Policy Engine.
+
+## 🏗 Architecture
+
+The pipeline consists of the following components:
+
+- **Demo App:** FastAPI application that simulates faults.
+- **Prometheus:** Collects metrics and triggers alerts.
+- **Alertmanager:** Routes alerts to the AI Remediator.
+- **AI Remediator:** Uses Ollama (LLM) to analyze alerts, checks the Policy Engine, and logs the suggested action.
+- **Grafana & Loki:** Visualizes metrics and logs.
+- **Chaos Monkey:** Automatically triggers faults every 2 minutes.
+
+## 🛠 Tech Stack
+
+*   **Observability:** Prometheus, Grafana, Loki, Promtail
+*   **AI/LLM:** Ollama (llama3.2:1b)
+*   **Backend:** Python (FastAPI)
+*   **Infrastructure:** Docker Compose
+*   **Chaos Engineering:** Custom Chaos Monkey script
