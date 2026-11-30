@@ -1,4 +1,3 @@
-cat << 'EOF' > /media/sf_project/README.md
 # AI Self-Healing Observability Pipeline
 
 An AI-powered DevOps pipeline that detects infrastructure anomalies, analyzes them using a local LLM, and automatically suggests remediation actions through a strict Policy Engine.
