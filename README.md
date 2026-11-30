@@ -1,3 +1,4 @@
+cat << 'EOF' > /media/sf_project/README.md
 # AI Self-Healing Observability Pipeline
 
 An AI-powered DevOps pipeline that detects infrastructure anomalies, analyzes them using a local LLM, and automatically suggests remediation actions through a strict Policy Engine.
@@ -15,11 +16,3 @@ graph TD
     Policy -->|Dry-Run Execution| Logs[Logs / Grafana]
     Chaos[Chaos Monkey] -->|Simulates Faults| App
     Loki[Loki] -->|Collects Logs| Logs
-
-## 📸 Screenshots
-
-### Grafana Dashboard
-![Grafana Dashboard](docs/images/grafana-dashboard.png)
-
-### AI Remediation Logs
-![AI Logs](docs/images/ai-remediator-logs.png)
